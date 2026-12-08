@@ -371,8 +371,7 @@
 
     <script>
       (function () {
-        var API = "https://medical-chatbot-webhook.padhakutube.workers.dev";
-        var POLL_MS = 3000;
+        var API = "https://medibot-ai.padhakutube.workers.dev";
 
         var chat = document.getElementById("chat");
         var input = document.getElementById("input");
@@ -381,10 +380,8 @@
         var statusDot = document.getElementById("statusDot");
         var statusText = document.getElementById("statusText");
 
-        var knownIds = {};        // id -> true, jo messages screen par hain
-        var hiddenIds = {};       // "Nayi chat" ke baad purane messages ke id — ye chhupaye rahenge
+        var history = []; // {role: 'user'|'assistant', text} — is chat ki memory, page par hi rehti hai
         var sending = false;
-        var lastRole = null;      // aakhri dikhai dene wale message ka role
 
         var TOPICS = [
           { label: "Bukhaar", q: "Bukhaar (fever) hone par kya karna chahiye? Kab doctor ko dikhana zaroori hota hai?" },
@@ -397,14 +394,10 @@
           { label: "Neend Na Aana", q: "Neend na aane (insomnia) ke kaaran kya hote hain aur achhi neend ke liye kya karein?" }
         ];
 
-        function fmtTime(iso) {
-          try {
-            var d = new Date(iso);
-            if (isNaN(d.getTime())) return "";
-            return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-          } catch (e) { return ""; }
+        function fmtTime(d) {
+          try { return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); }
+          catch (e) { return ""; }
         }
-
         function nearBottom() {
           return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
         }
@@ -415,7 +408,6 @@
         function addWelcome() {
           var div = document.createElement("div");
           div.className = "msg welcome";
-          div.id = "welcomeMsg";
           var h = document.createElement("h2");
           h.textContent = "Namaste! Main MediBot hoon";
           var p1 = document.createElement("p");
@@ -434,29 +426,17 @@
           scrollDown();
         }
 
-        function addMessage(item) {
-          if (knownIds[item.id]) return;
-          knownIds[item.id] = true;
+        function addBubble(role, text) {
           var div = document.createElement("div");
-          div.className = "msg " + (item.role === "visitor" ? "user" : "bot");
+          div.className = "msg " + (role === "user" ? "user" : "bot");
           var body = document.createElement("span");
-          body.textContent = item.text;
+          body.textContent = text;
           div.appendChild(body);
-          var t = fmtTime(item.received_at);
-          if (t) {
-            var ts = document.createElement("span");
-            ts.className = "time";
-            ts.textContent = t;
-            div.appendChild(ts);
-          }
+          var ts = document.createElement("span");
+          ts.className = "time";
+          ts.textContent = fmtTime(new Date());
+          div.appendChild(ts);
           chat.appendChild(div);
-          lastRole = item.role;
-        }
-
-        function updateTyping() {
-          var waiting = lastRole === "visitor";
-          typing.classList.toggle("show", waiting);
-          typing.setAttribute("aria-hidden", waiting ? "false" : "true");
         }
 
         function setOnline(on) {
@@ -466,51 +446,40 @@
             : "Connection nahi mil raha — dobara koshish ho rahi hai…";
         }
 
-        function render(items) {
-          var stick = nearBottom();
-          var added = false;
-          var lastVisible = null;
-          for (var i = 0; i < items.length; i++) {
-            var it = items[i];
-            if (hiddenIds[it.id]) { knownIds[it.id] = true; continue; }
-            lastVisible = it;
-            if (!knownIds[it.id]) { addMessage(it); added = true; }
-          }
-          if (lastVisible) lastRole = lastVisible.role;
-          updateTyping();
-          if (added && stick) scrollDown();
-        }
-
-        function poll() {
-          fetch(API + "/api/messages", { method: "GET" })
-            .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
-            .then(function (data) {
-              setOnline(true);
-              render((data && data.items) || []);
-            })
-            .catch(function () { setOnline(false); });
-        }
-
         function send(text) {
           text = (text || "").trim();
           if (!text || sending) return;
           sending = true;
           sendBtn.disabled = true;
+          addBubble("user", text);
+          history.push({ role: "user", text: text });
+          typing.classList.add("show");
+          typing.setAttribute("aria-hidden", "false");
+          scrollDown();
+          input.value = "";
+          autoGrow();
           fetch(API + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: text })
+            body: JSON.stringify({ text: text, history: history.slice(0, -1).slice(-10) })
           })
-            .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
-            .then(function () {
-              input.value = "";
-              autoGrow();
-              poll();
+            .then(function (r) {
+              return r.json().then(function (d) {
+                if (!r.ok || !d.ok) throw new Error((d && d.error) || "Jawab nahi mila.");
+                return d;
+              });
             })
-            .catch(function () {
-              addError("Message nahi bheja ja saka. Internet check karke dobara koshish karein.");
+            .then(function (d) {
+              history.push({ role: "assistant", text: d.reply });
+              addBubble("bot", d.reply);
+              scrollDown();
+            })
+            .catch(function (e) {
+              addError("Jawab nahi mila: " + (e.message || "dobara koshish karein."));
             })
             .finally(function () {
+              typing.classList.remove("show");
+              typing.setAttribute("aria-hidden", "true");
               sending = false;
               sendBtn.disabled = false;
               input.focus();
@@ -545,32 +514,19 @@
           }
         });
 
-        // Nayi chat — screen saaf, ab tak ke saare messages chhupa do (server history surakshit rehti hai)
+        // Nayi chat — screen aur is chat ki memory saaf
         document.getElementById("newChatBtn").addEventListener("click", function () {
-          fetch(API + "/api/messages", { method: "GET" })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              var items = (data && data.items) || [];
-              for (var i = 0; i < items.length; i++) hiddenIds[items[i].id] = true;
-              finishNewChat();
-            })
-            .catch(function () {
-              for (var k in knownIds) hiddenIds[k] = true;
-              finishNewChat();
-            });
-        });
-        function finishNewChat() {
           chat.innerHTML = "";
-          knownIds = {};
-          lastRole = null;
-          updateTyping();
+          history = [];
           addWelcome();
           input.focus();
-        }
+        });
 
         addWelcome();
-        poll();
-        setInterval(poll, POLL_MS);
+        fetch(API + "/health")
+          .then(function (r) { return r.json(); })
+          .then(function (d) { setOnline(!!(d && d.ok)); })
+          .catch(function () { setOnline(false); });
         input.focus();
       })();
     </script>

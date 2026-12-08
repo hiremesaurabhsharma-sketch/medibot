@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>MediBot Medical Chatbot</title>
+    <title>MediBot — AI Medical Assistant</title>
     <style>
       :root {
         --bg: #eef4f3;
@@ -17,6 +17,7 @@
         --brand: #0b6e5d;
         --brand-strong: #085446;
         --brand-ink: #ffffff;
+        --brand-soft: #dcf5ec;
         --bubble-bot: #ffffff;
         --bubble-user: #0b6e5d;
         --bubble-user-ink: #ffffff;
@@ -26,6 +27,10 @@
         --danger: #b3261e;
         --chip-bg: #ffffff;
         --chip-line: #b9d4cd;
+        --sidebar-bg: #0c2e28;
+        --sidebar-ink: #d7ece6;
+        --sidebar-soft: #8fb8ad;
+        --sidebar-hover: rgba(255,255,255,.08);
         --shadow: 0 1px 2px rgba(10, 40, 34, .08), 0 8px 24px rgba(10, 40, 34, .06);
       }
       @media (prefers-color-scheme: dark) {
@@ -39,6 +44,7 @@
           --brand: #2ba98c;
           --brand-strong: #35bfa0;
           --brand-ink: #06231c;
+          --brand-soft: #123f35;
           --bubble-bot: #1b2b28;
           --bubble-user: #0f7a64;
           --bubble-user-ink: #ffffff;
@@ -48,6 +54,9 @@
           --danger: #f0958e;
           --chip-bg: #15211f;
           --chip-line: #33524b;
+          --sidebar-bg: #0a1f1b;
+          --sidebar-ink: #cfe6df;
+          --sidebar-soft: #7fa89c;
           --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
         }
       }
@@ -58,101 +67,114 @@
         background: var(--bg);
         color: var(--ink);
         font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-        display: flex;
-        flex-direction: column;
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       button, input, textarea { font: inherit; }
       button, [role="button"] { min-height: 2.25rem; }
 
-      .wrap {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 780px;
-        margin: 0 auto;
-        min-height: 0;
-      }
+      .app { display: flex; height: 100dvh; }
 
-      /* ---------- Disclaimer banner ---------- */
+      /* ---------- Sidebar ---------- */
+      .sidebar {
+        width: 280px; flex: none;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-ink);
+        display: flex; flex-direction: column;
+        padding: 16px 12px;
+        gap: 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
+      .brand-mark {
+        width: 40px; height: 40px; flex: none; border-radius: 12px;
+        background: var(--brand); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.35rem; font-weight: 800;
+      }
+      .brand-name { font-size: 1.15rem; font-weight: 800; line-height: 1.15; color: #fff; }
+      .brand-sub { font-size: .78rem; color: var(--sidebar-soft); }
+      .new-chat-btn {
+        border: none; background: var(--brand); color: #fff;
+        border-radius: 12px; padding: 11px 14px;
+        font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .new-chat-btn:hover { filter: brightness(1.12); }
+      .side-label {
+        font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--sidebar-soft);
+        padding: 0 8px; margin-top: 2px;
+      }
+      .history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+      .history-empty { font-size: .85rem; color: var(--sidebar-soft); padding: 6px 8px; line-height: 1.5; }
+      .history-item {
+        display: flex; align-items: center; gap: 8px;
+        border: none; background: transparent; color: var(--sidebar-ink);
+        border-radius: 10px; padding: 9px 10px; cursor: pointer;
+        font-size: .9rem; text-align: left; width: 100%;
+      }
+      .history-item:hover, .history-item.active { background: var(--sidebar-hover); }
+      .history-item span.title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .history-item .del {
+        border: none; background: transparent; color: var(--sidebar-soft);
+        cursor: pointer; font-size: 1rem; line-height: 1; padding: 2px 4px; min-height: 0;
+      }
+      .history-item .del:hover { color: #fff; }
+      .side-foot {
+        border-top: 1px solid rgba(255,255,255,.12);
+        padding: 12px 8px 2px; font-size: .8rem; line-height: 1.6; color: var(--sidebar-soft);
+      }
+      .side-foot .row { display: flex; align-items: center; gap: 8px; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #35bfa0; box-shadow: 0 0 0 3px rgba(53,191,160,.25); }
+      .dot.off { background: var(--danger); box-shadow: 0 0 0 3px rgba(179,38,30,.25); }
+
+      /* ---------- Main ---------- */
+      .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+      .topbar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .menu-btn {
+        display: none; border: 1px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 1.1rem; color: var(--ink);
+      }
+      .topbar-title { flex: 1; min-width: 0; }
+      .topbar-title h1 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
+      .topbar-title p { margin: 0; font-size: .82rem; color: var(--ink-soft); }
+      .avatar-btn {
+        border: none; background: transparent; cursor: pointer; padding: 0;
+        width: 42px; height: 42px; flex: none; border-radius: 50%;
+      }
+      .avatar-btn img, .avatar-fallback {
+        width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block;
+      }
+      .avatar-fallback {
+        background: var(--brand-soft); color: var(--brand-strong);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.15rem; font-weight: 800; border: 1.5px solid var(--brand);
+      }
+      .avatar-btn:hover { opacity: .85; }
+
       .disclaimer {
-        margin: 12px 12px 0;
+        margin: 12px 14px 0;
         background: var(--warn-bg);
         border: 1px solid var(--warn-line);
         color: var(--warn-ink);
         border-radius: 12px;
         padding: 10px 14px;
-        font-size: .86rem;
-        line-height: 1.45;
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
+        font-size: .86rem; line-height: 1.45;
+        display: flex; gap: 10px; align-items: flex-start;
       }
       .disclaimer svg { flex: none; margin-top: 1px; }
       .disclaimer strong { font-weight: 700; }
       .disclaimer a { color: inherit; font-weight: 700; }
 
-      /* ---------- Toolbar ---------- */
-      .toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 14px 4px;
-      }
-      .status {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: .85rem;
-        color: var(--ink-soft);
-      }
-      .dot {
-        width: 9px; height: 9px; border-radius: 50%;
-        background: var(--brand);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
-      }
-      .dot.off { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
-      .new-chat {
-        border: 1px solid var(--line);
-        background: var(--surface);
-        color: var(--ink);
-        border-radius: 999px;
-        padding: 6px 14px;
-        font-size: .88rem;
-        font-weight: 600;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        white-space: nowrap;
-        flex: none;
-      }
-      .new-chat:hover { border-color: var(--brand); color: var(--brand-strong); }
-      .new-chat:focus-visible, .chip:focus-visible, .send-btn:focus-visible, textarea:focus-visible {
-        outline: 2px solid var(--brand);
-        outline-offset: 2px;
-      }
-
-      /* ---------- Chat scroll area ---------- */
       .chat {
-        flex: 1;
-        overflow-y: auto;
-        padding: 14px 12px 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        min-height: 0;
-        scroll-behavior: smooth;
-      }
-      .day-note {
-        align-self: center;
-        font-size: .78rem;
-        color: var(--ink-soft);
-        background: var(--surface-2);
-        border-radius: 999px;
-        padding: 4px 12px;
+        flex: 1; overflow-y: auto;
+        padding: 14px 16px 8px;
+        display: flex; flex-direction: column; gap: 10px;
+        min-height: 0; scroll-behavior: smooth;
+        max-width: 860px; width: 100%; margin: 0 auto;
       }
       .msg {
         max-width: 82%;
@@ -164,13 +186,7 @@
         overflow-wrap: anywhere;
         box-shadow: var(--shadow);
       }
-      .msg .time {
-        display: block;
-        margin-top: 5px;
-        font-size: .7rem;
-        opacity: .65;
-        text-align: right;
-      }
+      .msg .time { display: block; margin-top: 5px; font-size: .7rem; opacity: .65; text-align: right; }
       .msg.bot {
         align-self: flex-start;
         background: var(--bubble-bot);
@@ -183,42 +199,34 @@
         color: var(--bubble-user-ink);
         border-bottom-right-radius: 5px;
       }
+      .msg img.attached {
+        display: block; max-width: 100%; max-height: 260px;
+        border-radius: 10px; margin-bottom: 6px; object-fit: contain;
+        background: rgba(0,0,0,.06);
+      }
       .msg.welcome {
         align-self: flex-start;
         background: var(--bubble-bot);
         border: 1px solid var(--line);
         border-bottom-left-radius: 5px;
       }
-      .msg.welcome h2 {
-        margin: 0 0 6px;
-        font-size: 1.12rem;
-        line-height: 1.3;
-      }
+      .msg.welcome h2 { margin: 0 0 6px; font-size: 1.12rem; line-height: 1.3; }
       .msg.welcome p { margin: 0 0 6px; }
       .msg.welcome p:last-child { margin-bottom: 0; }
       .msg.error {
         align-self: center;
-        background: transparent;
-        box-shadow: none;
-        color: var(--danger);
-        font-size: .86rem;
-        text-align: center;
+        background: transparent; box-shadow: none;
+        color: var(--danger); font-size: .86rem; text-align: center;
         padding: 4px 10px;
       }
 
-      /* typing indicator */
       .typing {
-        align-self: flex-start;
-        display: none;
-        align-items: center;
-        gap: 9px;
+        align-self: flex-start; display: none;
+        align-items: center; gap: 9px;
         background: var(--bubble-bot);
         border: 1px solid var(--line);
-        border-radius: 16px;
-        border-bottom-left-radius: 5px;
-        padding: 10px 14px;
-        font-size: .9rem;
-        color: var(--ink-soft);
+        border-radius: 16px; border-bottom-left-radius: 5px;
+        padding: 10px 14px; font-size: .9rem; color: var(--ink-soft);
         box-shadow: var(--shadow);
       }
       .typing.show { display: inline-flex; }
@@ -239,77 +247,84 @@
         .chat { scroll-behavior: auto; }
       }
 
-      /* ---------- Chips + composer ---------- */
       .dock {
         border-top: 1px solid var(--line);
         background: var(--surface);
-        padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
       }
-      .chips-label {
-        font-size: .8rem;
-        color: var(--ink-soft);
-        margin: 0 2px 7px;
-      }
-      .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        margin-bottom: 10px;
-      }
+      .dock-inner { max-width: 860px; margin: 0 auto; }
+      .chips-label { font-size: .8rem; color: var(--ink-soft); margin: 0 2px 7px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
       .chip {
         border: 1px solid var(--chip-line);
         background: var(--chip-bg);
         color: var(--brand-strong);
         border-radius: 999px;
         padding: 6px 13px;
-        font-size: .88rem;
-        font-weight: 600;
-        cursor: pointer;
+        font-size: .88rem; font-weight: 600; cursor: pointer;
       }
       .chip:hover { background: var(--surface-2); }
       .chip:disabled { opacity: .5; cursor: default; }
-      .composer {
-        display: flex;
-        gap: 8px;
-        align-items: flex-end;
+
+      .attach-preview {
+        display: none; align-items: center; gap: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
       }
+      .attach-preview.show { display: flex; }
+      .attach-preview img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+      .attach-preview span { flex: 1; font-size: .85rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .attach-preview button {
+        border: none; background: transparent; color: var(--danger);
+        cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 4px 6px;
+      }
+
+      .composer { display: flex; gap: 8px; align-items: flex-end; }
+      .attach-btn {
+        flex: none; width: 46px; height: 46px;
+        border: 1px solid var(--line); background: var(--bg); color: var(--brand-strong);
+        border-radius: 14px; cursor: pointer; font-size: 1.3rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .attach-btn:hover { border-color: var(--brand); }
       .composer textarea {
-        flex: 1;
-        resize: none;
+        flex: 1; resize: none;
         border: 1px solid var(--line);
         border-radius: 14px;
         background: var(--bg);
         color: var(--ink);
         padding: 11px 13px;
-        font-size: 1rem;
-        line-height: 1.4;
-        max-height: 120px;
-        min-height: 46px;
+        font-size: 1rem; line-height: 1.4;
+        max-height: 120px; min-height: 46px;
       }
       .composer textarea::placeholder { color: var(--ink-soft); }
       .send-btn {
-        flex: none;
-        border: none;
-        background: var(--brand);
-        color: var(--brand-ink);
-        border-radius: 14px;
-        padding: 0 18px;
-        height: 46px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
+        flex: none; border: none;
+        background: var(--brand); color: var(--brand-ink);
+        border-radius: 14px; padding: 0 18px; height: 46px;
+        font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px;
       }
       .send-btn:hover { background: var(--brand-strong); }
       .send-btn:disabled { opacity: .55; cursor: default; }
-      .dock-note {
-        margin: 8px 2px 0;
-        font-size: .76rem;
-        color: var(--ink-soft);
-        line-height: 1.4;
+      .dock-note { margin: 8px 2px 0; font-size: .76rem; color: var(--ink-soft); line-height: 1.4; }
+
+      .scrim {
+        display: none; position: fixed; inset: 0;
+        background: rgba(0,0,0,.45); z-index: 5;
       }
-      @media (max-width: 480px) {
+      .scrim.show { display: block; }
+
+      @media (max-width: 760px) {
+        .sidebar {
+          position: fixed; top: 0; bottom: 0; left: 0; z-index: 10;
+          transform: translateX(-105%);
+          transition: transform .22s ease;
+          box-shadow: 0 0 40px rgba(0,0,0,.3);
+        }
+        .sidebar.open { transform: translateX(0); }
+        .menu-btn { display: inline-flex; }
         .msg { max-width: 90%; }
         .send-btn span.lbl { display: none; }
         .send-btn { padding: 0 14px; }
@@ -317,71 +332,107 @@
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <div class="disclaimer" role="note">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M12 10v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="12" cy="17.2" r="1.1" fill="currentColor"/>
-        </svg>
-        <div>
-          <strong>Zaroori soochna:</strong> MediBot sirf aam (general) health jaankari deta hai —
-          ye kisi doctor ki salah ya ilaaj ka badal nahi hai. Apni takleef ke liye hamesha
-          qualified doctor ko dikhayein. <strong>Emergency ho to turant
-          <a href="tel:112">112</a> par call karein.</strong>
+    <div class="app">
+      <aside class="sidebar" id="sidebar" aria-label="MediBot menu">
+        <div class="brand">
+          <div class="brand-mark">+</div>
+          <div>
+            <div class="brand-name">MediBot</div>
+            <div class="brand-sub">AI Medical Assistant</div>
+          </div>
         </div>
-      </div>
-
-      <div class="toolbar">
-        <div class="status" id="statusBox">
-          <span class="dot" id="statusDot" aria-hidden="true"></span>
-          <span id="statusText">MediBot online hai — apna sawal likhein</span>
+        <button class="new-chat-btn" id="newChatBtn" type="button">+ Nayi Chat</button>
+        <div class="side-label">Recent Chats</div>
+        <div class="history" id="history"></div>
+        <div class="side-foot">
+          <div class="row"><span class="dot" id="sideDot"></span><span id="sideStatus">Online — Claude Haiku 5.5</span></div>
+          <div>Powered by FreeModel AI</div>
         </div>
-        <button class="new-chat" id="newChatBtn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nayi chat
-        </button>
-      </div>
+      </aside>
+      <div class="scrim" id="scrim"></div>
 
-      <main class="chat" id="chat" aria-live="polite" aria-label="Chat messages"></main>
-
-      <div class="typing" id="typing" aria-hidden="true" style="margin: 0 12px 8px;">
-        <span class="dots"><span></span><span></span><span></span></span>
-        Jawab aa raha hai…
-      </div>
-
-      <div class="dock">
-        <p class="chips-label">In topics par turant sawal bhejein:</p>
-        <div class="chips" id="chips"></div>
-        <form class="composer" id="composer">
-          <textarea id="input" rows="1" placeholder="Apna health sawal yahan likhein…"
-            aria-label="Apna health sawal likhein" enterkeyhint="send"></textarea>
-          <button class="send-btn" id="sendBtn" type="submit">
-            <span class="lbl">Bhejein</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 12 20 4l-4.5 16-3.8-6.2L4 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-            </svg>
+      <main class="main">
+        <header class="topbar">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+          <div class="topbar-title">
+            <h1>MediBot</h1>
+            <p id="topStatus">Apna health sawal likhein ya photo upload karein</p>
+          </div>
+          <button class="avatar-btn" id="avatarBtn" type="button" title="Apni photo badlein">
+            <span class="avatar-fallback" id="avatarFallback">👤</span>
           </button>
-        </form>
-        <p class="dock-note">Ye chat sirf general jaankari ke liye hai, doctor ka badal nahi. Emergency me 112 par call karein.</p>
-      </div>
+          <input type="file" id="avatarInput" accept="image/*" hidden />
+        </header>
+
+        <div class="disclaimer" role="note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 10v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="17.2" r="1.1" fill="currentColor"/>
+          </svg>
+          <div>
+            <strong>Zaroori soochna:</strong> MediBot sirf aam (general) health jaankari deta hai —
+            ye kisi doctor ki salah ya ilaaj ka badal nahi hai. Apni takleef ke liye hamesha
+            qualified doctor ko dikhayein. <strong>Emergency ho to turant
+            <a href="tel:112">112</a> par call karein.</strong>
+          </div>
+        </div>
+
+        <div class="chat" id="chat" aria-live="polite" aria-label="Chat messages"></div>
+
+        <div class="typing" id="typing" aria-hidden="true">
+          <span class="dots"><span></span><span></span><span></span></span>
+          Jawab aa raha hai…
+        </div>
+
+        <div class="dock">
+          <div class="dock-inner">
+            <p class="chips-label">In topics par turant sawal bhejein:</p>
+            <div class="chips" id="chips"></div>
+            <div class="attach-preview" id="attachPreview">
+              <img id="attachThumb" alt="" />
+              <span id="attachName">photo</span>
+              <button id="attachRemove" type="button" aria-label="Photo hatayein">✕</button>
+            </div>
+            <form class="composer" id="composer">
+              <button class="attach-btn" id="attachBtn" type="button" title="Photo upload karein">+</button>
+              <input type="file" id="attachInput" accept="image/*" hidden />
+              <textarea id="input" rows="1" placeholder="Apna health sawal yahan likhein…"
+                aria-label="Apna health sawal likhein" enterkeyhint="send"></textarea>
+              <button class="send-btn" id="sendBtn" type="submit">
+                <span class="lbl">Bhejein</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 12 20 4l-4.5 16-3.8-6.2L4 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </form>
+            <p class="dock-note">Photo upload karke uske baare mein bhi pooch sakte hain — jaise rash, dawa ya report ki photo. Ye chat sirf general jaankari ke liye hai, doctor ka badal nahi. Emergency me 112 par call karein.</p>
+          </div>
+        </div>
+      </main>
     </div>
 
     <script>
       (function () {
         var API = "https://medibot-ai.padhakutube.workers.dev";
+        var LS_CHATS = "medibot_chats_v2";
+        var LS_PHOTO = "medibot_profile_photo";
 
         var chat = document.getElementById("chat");
         var input = document.getElementById("input");
         var sendBtn = document.getElementById("sendBtn");
         var typing = document.getElementById("typing");
-        var statusDot = document.getElementById("statusDot");
-        var statusText = document.getElementById("statusText");
+        var sideDot = document.getElementById("sideDot");
+        var sideStatus = document.getElementById("sideStatus");
+        var historyBox = document.getElementById("history");
+        var sidebar = document.getElementById("sidebar");
+        var scrim = document.getElementById("scrim");
 
-        var history = []; // {role: 'user'|'assistant', text} — is chat ki memory, page par hi rehti hai
+        var history = []; // {role: 'user'|'assistant', text, image?}
         var sending = false;
+        var currentChatId = null;
+        var attachedImage = null; // {dataUrl, name}
+        var chats = loadChats();
 
         var TOPICS = [
           { label: "Bukhaar", q: "Bukhaar (fever) hone par kya karna chahiye? Kab doctor ko dikhana zaroori hota hai?" },
@@ -390,20 +441,24 @@
           { label: "Sardi–Khansi", q: "Sardi-khansi aur zukam me kya gharelu upaay kaam karte hain? Kab doctor ko dikhayein?" },
           { label: "Pet Dard", q: "Pet dard ke aam kaaran kya hote hain aur kab ye serious ho sakta hai?" },
           { label: "Thyroid", q: "Thyroid ki problem ke lakshan kya hote hain aur iski jaanch kaise hoti hai?" },
-          { label: "Wazan Badhna", q: "Wazan ghatane ke safe aur aam tareeke kya hain? Diet me kya badlav karna chahiye?" },
+          { label: "Discharge Report", q: "Maine apni discharge summary ki photo upload ki hai. Isse padhkar ek saaf-suthri typed discharge report bana do." },
           { label: "Neend Na Aana", q: "Neend na aane (insomnia) ke kaaran kya hote hain aur achhi neend ke liye kya karein?" }
         ];
 
+        function loadChats() {
+          try { return JSON.parse(localStorage.getItem(LS_CHATS) || "[]") || []; }
+          catch (e) { return []; }
+        }
+        function saveChats() {
+          try { localStorage.setItem(LS_CHATS, JSON.stringify(chats.slice(0, 8))); }
+          catch (e) { try { chats = chats.slice(0, 3); localStorage.setItem(LS_CHATS, JSON.stringify(chats)); } catch (e2) {} }
+        }
         function fmtTime(d) {
           try { return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); }
           catch (e) { return ""; }
         }
-        function nearBottom() {
-          return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
-        }
-        function scrollDown() {
-          chat.scrollTop = chat.scrollHeight;
-        }
+        function nearBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140; }
+        function scrollDown() { chat.scrollTop = chat.scrollHeight; }
 
         function addWelcome() {
           var div = document.createElement("div");
@@ -411,13 +466,12 @@
           var h = document.createElement("h2");
           h.textContent = "Namaste! Main MediBot hoon";
           var p1 = document.createElement("p");
-          p1.textContent = "Aap apni sehat se juda koi bhi aam sawal Hinglish me likh sakte hain — jaise bukhaar, diabetes, BP, pet dard, neend ki problem. Neeche diye topic chips dabakar bhi sawal bhej sakte hain.";
+          p1.textContent = "Aap apni sehat se juda koi bhi aam sawal Hinglish me likh sakte hain — jaise bukhaar, diabetes, BP, pet dard, neend ki problem. Photo upload karke uske baare mein bhi pooch sakte hain — jaise rash, dawa, report ya discharge summary ki photo.";
           var p2 = document.createElement("p");
           p2.textContent = "Dhyaan dein: main sirf general jaankari deta hoon, ilaaj ya dawa ki salah doctor hi de sakte hain.";
           div.appendChild(h); div.appendChild(p1); div.appendChild(p2);
           chat.appendChild(div);
         }
-
         function addError(text) {
           var div = document.createElement("div");
           div.className = "msg error";
@@ -425,43 +479,202 @@
           chat.appendChild(div);
           scrollDown();
         }
-
-        function addBubble(role, text) {
+        function addBubble(role, text, image, when) {
           var div = document.createElement("div");
           div.className = "msg " + (role === "user" ? "user" : "bot");
+          if (image) {
+            var im = document.createElement("img");
+            im.className = "attached";
+            im.src = image;
+            im.alt = "Uploaded photo";
+            div.appendChild(im);
+          }
           var body = document.createElement("span");
-          body.textContent = text;
+          body.textContent = text || "";
           div.appendChild(body);
           var ts = document.createElement("span");
           ts.className = "time";
-          ts.textContent = fmtTime(new Date());
+          ts.textContent = fmtTime(when || new Date());
           div.appendChild(ts);
           chat.appendChild(div);
         }
-
-        function setOnline(on) {
-          statusDot.classList.toggle("off", !on);
-          statusText.textContent = on
-            ? "MediBot online hai — apna sawal likhein"
-            : "Connection nahi mil raha — dobara koshish ho rahi hai…";
+        function renderHistoryList() {
+          historyBox.innerHTML = "";
+          if (!chats.length) {
+            var e = document.createElement("div");
+            e.className = "history-empty";
+            e.textContent = "Abhi koi purani chat nahi hai. Sawal bhejte hi yahan save ho jayegi.";
+            historyBox.appendChild(e);
+            return;
+          }
+          chats.forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "history-item" + (c.id === currentChatId ? " active" : "");
+            var t = document.createElement("span");
+            t.className = "title";
+            t.textContent = c.title || "Chat";
+            var x = document.createElement("span");
+            x.className = "del";
+            x.textContent = "✕";
+            x.title = "Delete karein";
+            x.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              chats = chats.filter(function (o) { return o.id !== c.id; });
+              saveChats();
+              if (currentChatId === c.id) startNewChat();
+              else renderHistoryList();
+            });
+            b.appendChild(t);
+            b.appendChild(x);
+            b.addEventListener("click", function () {
+              loadChat(c.id);
+              closeSidebar();
+            });
+            historyBox.appendChild(b);
+          });
         }
+        function persistCurrent() {
+          if (!history.length) return;
+          var firstUser = history.find(function (m) { return m.role === "user"; });
+          var title = firstUser ? firstUser.text.slice(0, 42) : "Chat";
+          if (currentChatId) {
+            var ex = chats.find(function (o) { return o.id === currentChatId; });
+            if (ex) { ex.messages = history; ex.title = title; }
+          } else {
+            currentChatId = "c" + Date.now().toString(36);
+            chats.unshift({ id: currentChatId, title: title, messages: history, at: Date.now() });
+          }
+          saveChats();
+          renderHistoryList();
+        }
+        function loadChat(id) {
+          var c = chats.find(function (o) { return o.id === id; });
+          if (!c) return;
+          currentChatId = c.id;
+          history = c.messages || [];
+          chat.innerHTML = "";
+          if (!history.length) addWelcome();
+          history.forEach(function (m) { addBubble(m.role, m.text, m.image); });
+          renderHistoryList();
+          scrollDown();
+        }
+        function startNewChat() {
+          persistCurrent();
+          currentChatId = null;
+          history = [];
+          chat.innerHTML = "";
+          addWelcome();
+          renderHistoryList();
+          input.focus();
+        }
+        function setOnline(on) {
+          sideDot.classList.toggle("off", !on);
+          sideStatus.textContent = on ? "Online — Claude Haiku 5.5" : "Offline — connection nahi mil raha";
+        }
+
+        // ---- Photo compress (max 1024px, JPEG) ----
+        function fileToDataUrl(file, done) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var max = 1024;
+              var w = img.width, h = img.height;
+              if (w > max || h > max) {
+                var s = Math.min(max / w, max / h);
+                w = Math.round(w * s); h = Math.round(h * s);
+              }
+              var cv = document.createElement("canvas");
+              cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              done(cv.toDataURL("image/jpeg", 0.82), file.name || "photo.jpg");
+            };
+            img.onerror = function () { done(null); };
+            img.src = reader.result;
+          };
+          reader.onerror = function () { done(null); };
+          reader.readAsDataURL(file);
+        }
+
+        // ---- Profile photo ----
+        var avatarBtn = document.getElementById("avatarBtn");
+        var avatarInput = document.getElementById("avatarInput");
+        var avatarFallback = document.getElementById("avatarFallback");
+        function showProfilePhoto() {
+          var saved = null;
+          try { saved = localStorage.getItem(LS_PHOTO); } catch (e) {}
+          var old = avatarBtn.querySelector("img");
+          if (old) old.remove();
+          if (saved) {
+            avatarFallback.style.display = "none";
+            var im = document.createElement("img");
+            im.src = saved;
+            im.alt = "Aapki photo";
+            avatarBtn.insertBefore(im, avatarFallback);
+          } else {
+            avatarFallback.style.display = "flex";
+          }
+        }
+        avatarBtn.addEventListener("click", function () { avatarInput.click(); });
+        avatarInput.addEventListener("change", function () {
+          var f = avatarInput.files && avatarInput.files[0];
+          if (!f) return;
+          fileToDataUrl(f, function (dataUrl) {
+            if (dataUrl) {
+              try { localStorage.setItem(LS_PHOTO, dataUrl); } catch (e) {}
+              showProfilePhoto();
+            }
+            avatarInput.value = "";
+          });
+        });
+
+        // ---- Attach photo to a message ----
+        var attachBtn = document.getElementById("attachBtn");
+        var attachInput = document.getElementById("attachInput");
+        var attachPreview = document.getElementById("attachPreview");
+        var attachThumb = document.getElementById("attachThumb");
+        var attachName = document.getElementById("attachName");
+        attachBtn.addEventListener("click", function () { attachInput.click(); });
+        attachInput.addEventListener("change", function () {
+          var f = attachInput.files && attachInput.files[0];
+          if (!f) return;
+          fileToDataUrl(f, function (dataUrl, name) {
+            if (dataUrl) {
+              attachedImage = { dataUrl: dataUrl, name: name };
+              attachThumb.src = dataUrl;
+              attachName.textContent = name + " — photo ke saath sawal bhejein";
+              attachPreview.classList.add("show");
+            }
+            attachInput.value = "";
+          });
+        });
+        document.getElementById("attachRemove").addEventListener("click", function () {
+          attachedImage = null;
+          attachPreview.classList.remove("show");
+        });
 
         function send(text) {
           text = (text || "").trim();
-          if (!text || sending) return;
+          var img = attachedImage ? attachedImage.dataUrl : null;
+          if ((!text && !img) || sending) return;
           sending = true;
           sendBtn.disabled = true;
-          addBubble("user", text);
-          history.push({ role: "user", text: text });
+          addBubble("user", text, img);
+          history.push({ role: "user", text: text, image: img || undefined });
+          attachedImage = null;
+          attachPreview.classList.remove("show");
           typing.classList.add("show");
           typing.setAttribute("aria-hidden", "false");
           scrollDown();
           input.value = "";
           autoGrow();
+          var payload = { text: text, history: history.slice(0, -1).slice(-10).map(function (m) { return { role: m.role, text: m.text }; }) };
+          if (img) payload.image = img;
           fetch(API + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: text, history: history.slice(0, -1).slice(-10) })
+            body: JSON.stringify(payload)
           })
             .then(function (r) {
               return r.json().then(function (d) {
@@ -472,6 +685,7 @@
             .then(function (d) {
               history.push({ role: "assistant", text: d.reply });
               addBubble("bot", d.reply);
+              persistCurrent();
               scrollDown();
             })
             .catch(function (e) {
@@ -491,7 +705,6 @@
           input.style.height = Math.min(input.scrollHeight, 120) + "px";
         }
 
-        // Topic chips
         var chipsBox = document.getElementById("chips");
         TOPICS.forEach(function (t) {
           var b = document.createElement("button");
@@ -514,14 +727,24 @@
           }
         });
 
-        // Nayi chat — screen aur is chat ki memory saaf
         document.getElementById("newChatBtn").addEventListener("click", function () {
-          chat.innerHTML = "";
-          history = [];
-          addWelcome();
-          input.focus();
+          startNewChat();
+          closeSidebar();
         });
 
+        // Sidebar (mobile)
+        function closeSidebar() {
+          sidebar.classList.remove("open");
+          scrim.classList.remove("show");
+        }
+        document.getElementById("menuBtn").addEventListener("click", function () {
+          sidebar.classList.add("open");
+          scrim.classList.add("show");
+        });
+        scrim.addEventListener("click", closeSidebar);
+
+        showProfilePhoto();
+        renderHistoryList();
         addWelcome();
         fetch(API + "/health")
           .then(function (r) { return r.json(); })
@@ -530,5 +753,3 @@
         input.focus();
       })();
     </script>
-  </body>
-</html>

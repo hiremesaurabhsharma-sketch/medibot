@@ -8,12 +8,12 @@
     <title>MediBot — AI Medical Assistant</title>
     <style>
       :root {
-        --bg: #eef4f3;
+        --bg: #f6f8f7;
         --surface: #ffffff;
-        --surface-2: #e3efec;
-        --ink: #12211e;
-        --ink-soft: #4b5f5a;
-        --line: #cfdfda;
+        --surface-2: #eef3f1;
+        --ink: #1a1d1c;
+        --ink-soft: #5f6b67;
+        --line: #e2e8e5;
         --brand: #0b6e5d;
         --brand-strong: #085446;
         --brand-ink: #ffffff;
@@ -21,43 +21,36 @@
         --bubble-bot: #ffffff;
         --bubble-user: #0b6e5d;
         --bubble-user-ink: #ffffff;
-        --warn-bg: #fdf3e3;
-        --warn-line: #ecc887;
+        --warn-bg: #fdf6e7;
+        --warn-line: #ecd9a0;
         --warn-ink: #6b4a08;
         --danger: #b3261e;
         --chip-bg: #ffffff;
-        --chip-line: #b9d4cd;
-        --sidebar-bg: #0c2e28;
-        --sidebar-ink: #d7ece6;
-        --sidebar-soft: #8fb8ad;
-        --sidebar-hover: rgba(255,255,255,.08);
-        --shadow: 0 1px 2px rgba(10, 40, 34, .08), 0 8px 24px rgba(10, 40, 34, .06);
+        --chip-line: #cfddd8;
+        --shadow: 0 1px 2px rgba(16, 40, 34, .06), 0 6px 20px rgba(16, 40, 34, .05);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0c1514;
-          --surface: #15211f;
-          --surface-2: #1b2b28;
-          --ink: #e7f0ed;
+          --bg: #101514;
+          --surface: #171d1c;
+          --surface-2: #1f2927;
+          --ink: #e8efec;
           --ink-soft: #9db3ad;
-          --line: #2a3d39;
+          --line: #2a3835;
           --brand: #2ba98c;
           --brand-strong: #35bfa0;
           --brand-ink: #06231c;
           --brand-soft: #123f35;
-          --bubble-bot: #1b2b28;
+          --bubble-bot: #1f2927;
           --bubble-user: #0f7a64;
           --bubble-user-ink: #ffffff;
           --warn-bg: #2c2410;
           --warn-line: #6e5a26;
           --warn-ink: #f0d48a;
           --danger: #f0958e;
-          --chip-bg: #15211f;
+          --chip-bg: #171d1c;
           --chip-line: #33524b;
-          --sidebar-bg: #0a1f1b;
-          --sidebar-ink: #cfe6df;
-          --sidebar-soft: #7fa89c;
-          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
         }
       }
       * { box-sizing: border-box; }
@@ -69,135 +62,131 @@
         font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
       }
       button, input, textarea { font: inherit; }
-      button, [role="button"] { min-height: 2.25rem; }
+      button { min-height: 2.25rem; }
 
-      .app { display: flex; height: 100dvh; }
+      .app { display: flex; flex-direction: column; height: 100dvh; }
 
-      /* ---------- Sidebar ---------- */
-      .sidebar {
-        width: 280px; flex: none;
-        background: var(--sidebar-bg);
-        color: var(--sidebar-ink);
-        display: flex; flex-direction: column;
-        padding: 16px 12px;
-        gap: 14px;
-      }
-      .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
-      .brand-mark {
-        width: 40px; height: 40px; flex: none; border-radius: 12px;
-        background: var(--brand); color: #fff;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.35rem; font-weight: 800;
-      }
-      .brand-name { font-size: 1.15rem; font-weight: 800; line-height: 1.15; color: #fff; }
-      .brand-sub { font-size: .78rem; color: var(--sidebar-soft); }
-      .new-chat-btn {
-        border: none; background: var(--brand); color: #fff;
-        border-radius: 12px; padding: 11px 14px;
-        font-weight: 700; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-      }
-      .new-chat-btn:hover { filter: brightness(1.12); }
-      .side-label {
-        font-size: .72rem; font-weight: 700; letter-spacing: .08em;
-        text-transform: uppercase; color: var(--sidebar-soft);
-        padding: 0 8px; margin-top: 2px;
-      }
-      .history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
-      .history-empty { font-size: .85rem; color: var(--sidebar-soft); padding: 6px 8px; line-height: 1.5; }
-      .history-item {
-        display: flex; align-items: center; gap: 8px;
-        border: none; background: transparent; color: var(--sidebar-ink);
-        border-radius: 10px; padding: 9px 10px; cursor: pointer;
-        font-size: .9rem; text-align: left; width: 100%;
-      }
-      .history-item:hover, .history-item.active { background: var(--sidebar-hover); }
-      .history-item span.title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .history-item .del {
-        border: none; background: transparent; color: var(--sidebar-soft);
-        cursor: pointer; font-size: 1rem; line-height: 1; padding: 2px 4px; min-height: 0;
-      }
-      .history-item .del:hover { color: #fff; }
-      .side-foot {
-        border-top: 1px solid rgba(255,255,255,.12);
-        padding: 12px 8px 2px; font-size: .8rem; line-height: 1.6; color: var(--sidebar-soft);
-      }
-      .side-foot .row { display: flex; align-items: center; gap: 8px; }
-      .dot { width: 9px; height: 9px; border-radius: 50%; background: #35bfa0; box-shadow: 0 0 0 3px rgba(53,191,160,.25); }
-      .dot.off { background: var(--danger); box-shadow: 0 0 0 3px rgba(179,38,30,.25); }
-
-      /* ---------- Main ---------- */
-      .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+      /* ---------- Header ---------- */
       .topbar {
-        display: flex; align-items: center; gap: 12px;
-        padding: 12px 16px;
         background: var(--surface);
         border-bottom: 1px solid var(--line);
+        flex: none;
       }
-      .menu-btn {
-        display: none; border: 1px solid var(--line); background: var(--surface);
-        border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 1.1rem; color: var(--ink);
+      .topbar-inner {
+        max-width: 800px; margin: 0 auto;
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 16px;
       }
-      .topbar-title { flex: 1; min-width: 0; }
-      .topbar-title h1 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
-      .topbar-title p { margin: 0; font-size: .82rem; color: var(--ink-soft); }
+      .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+      .brand-mark {
+        width: 38px; height: 38px; flex: none; border-radius: 50%;
+        background: var(--brand); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; font-weight: 800;
+      }
+      .brand-name { font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+      .brand-sub { font-size: .78rem; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ba98c; display: inline-block; }
+      .dot.off { background: var(--danger); }
+      .icon-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 6px 11px; cursor: pointer; font-size: 1rem;
+      }
+      .icon-btn:hover { background: var(--surface-2); }
       .avatar-btn {
         border: none; background: transparent; cursor: pointer; padding: 0;
-        width: 42px; height: 42px; flex: none; border-radius: 50%;
+        width: 40px; height: 40px; flex: none; border-radius: 50%;
       }
       .avatar-btn img, .avatar-fallback {
-        width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block;
+        width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block;
       }
       .avatar-fallback {
         background: var(--brand-soft); color: var(--brand-strong);
         display: flex; align-items: center; justify-content: center;
-        font-size: 1.15rem; font-weight: 800; border: 1.5px solid var(--brand);
+        font-size: 1.1rem; font-weight: 800; border: 1.5px solid var(--brand);
       }
       .avatar-btn:hover { opacity: .85; }
 
+      /* ---------- History dropdown ---------- */
+      .history-panel {
+        display: none;
+        position: absolute; top: 60px; right: max(16px, calc(50% - 400px + 16px));
+        width: min(320px, calc(100vw - 32px));
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        z-index: 20;
+        padding: 10px;
+      }
+      .history-panel.show { display: block; }
+      .history-panel .new-chat-btn {
+        width: 100%; border: none; background: var(--brand); color: #fff;
+        border-radius: 10px; padding: 10px 14px;
+        font-weight: 700; cursor: pointer; margin-bottom: 8px;
+      }
+      .history-panel .new-chat-btn:hover { filter: brightness(1.12); }
+      .history-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+      .history-empty { font-size: .85rem; color: var(--ink-soft); padding: 6px 8px; line-height: 1.5; }
+      .history-item {
+        display: flex; align-items: center; gap: 8px;
+        border: none; background: transparent; color: var(--ink);
+        border-radius: 9px; padding: 9px 10px; cursor: pointer;
+        font-size: .9rem; text-align: left; width: 100%;
+      }
+      .history-item:hover, .history-item.active { background: var(--surface-2); }
+      .history-item span.title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .history-item .del {
+        border: none; background: transparent; color: var(--ink-soft);
+        cursor: pointer; font-size: 1rem; line-height: 1; padding: 2px 4px; min-height: 0;
+      }
+      .history-item .del:hover { color: var(--danger); }
+
+      /* ---------- Disclaimer ---------- */
+      .disclaimer-wrap { max-width: 800px; width: 100%; margin: 0 auto; padding: 12px 16px 0; flex: none; }
       .disclaimer {
-        margin: 12px 14px 0;
         background: var(--warn-bg);
         border: 1px solid var(--warn-line);
         color: var(--warn-ink);
         border-radius: 12px;
         padding: 10px 14px;
-        font-size: .86rem; line-height: 1.45;
+        font-size: .85rem; line-height: 1.45;
         display: flex; gap: 10px; align-items: flex-start;
       }
       .disclaimer svg { flex: none; margin-top: 1px; }
       .disclaimer strong { font-weight: 700; }
       .disclaimer a { color: inherit; font-weight: 700; }
 
+      /* ---------- Chat ---------- */
       .chat {
         flex: 1; overflow-y: auto;
-        padding: 14px 16px 8px;
-        display: flex; flex-direction: column; gap: 10px;
+        padding: 16px 16px 8px;
+        display: flex; flex-direction: column; gap: 12px;
         min-height: 0; scroll-behavior: smooth;
-        max-width: 860px; width: 100%; margin: 0 auto;
+        max-width: 800px; width: 100%; margin: 0 auto;
       }
       .msg {
         max-width: 82%;
-        padding: 10px 14px;
-        border-radius: 16px;
+        padding: 11px 14px;
+        border-radius: 18px;
         line-height: 1.55;
         font-size: .97rem;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        box-shadow: var(--shadow);
       }
       .msg .time { display: block; margin-top: 5px; font-size: .7rem; opacity: .65; text-align: right; }
       .msg.bot {
         align-self: flex-start;
         background: var(--bubble-bot);
         border: 1px solid var(--line);
-        border-bottom-left-radius: 5px;
+        border-bottom-left-radius: 6px;
+        box-shadow: var(--shadow);
       }
       .msg.user {
         align-self: flex-end;
         background: var(--bubble-user);
         color: var(--bubble-user-ink);
-        border-bottom-right-radius: 5px;
+        border-bottom-right-radius: 6px;
       }
       .msg img.attached {
         display: block; max-width: 100%; max-height: 260px;
@@ -208,9 +197,10 @@
         align-self: flex-start;
         background: var(--bubble-bot);
         border: 1px solid var(--line);
-        border-bottom-left-radius: 5px;
+        border-bottom-left-radius: 6px;
+        box-shadow: var(--shadow);
       }
-      .msg.welcome h2 { margin: 0 0 6px; font-size: 1.12rem; line-height: 1.3; }
+      .msg.welcome h2 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.3; }
       .msg.welcome p { margin: 0 0 6px; }
       .msg.welcome p:last-child { margin-bottom: 0; }
       .msg.error {
@@ -219,14 +209,37 @@
         color: var(--danger); font-size: .86rem; text-align: center;
         padding: 4px 10px;
       }
+      .msg-actions { display: flex; gap: 6px; margin-top: 8px; }
+      .img-make-btn {
+        border: 1px solid var(--chip-line);
+        background: var(--surface);
+        color: var(--brand-strong);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: .83rem; font-weight: 600; cursor: pointer;
+        min-height: 0;
+      }
+      .img-make-btn:hover { background: var(--surface-2); }
+      .img-make-btn:disabled { opacity: .55; cursor: default; }
+      .rendered-img { margin-top: 10px; }
+      .rendered-img img {
+        display: block; max-width: 100%; border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .rendered-img a {
+        display: inline-block; margin-top: 8px;
+        color: var(--brand-strong); font-weight: 700; font-size: .88rem;
+        text-decoration: none;
+      }
+      .rendered-img a:hover { text-decoration: underline; }
 
       .typing {
         align-self: flex-start; display: none;
         align-items: center; gap: 9px;
         background: var(--bubble-bot);
         border: 1px solid var(--line);
-        border-radius: 16px; border-bottom-left-radius: 5px;
-        padding: 10px 14px; font-size: .9rem; color: var(--ink-soft);
+        border-radius: 18px; border-bottom-left-radius: 6px;
+        padding: 11px 14px; font-size: .9rem; color: var(--ink-soft);
         box-shadow: var(--shadow);
       }
       .typing.show { display: inline-flex; }
@@ -247,12 +260,14 @@
         .chat { scroll-behavior: auto; }
       }
 
+      /* ---------- Dock ---------- */
       .dock {
         border-top: 1px solid var(--line);
         background: var(--surface);
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        flex: none;
       }
-      .dock-inner { max-width: 860px; margin: 0 auto; }
+      .dock-inner { max-width: 800px; margin: 0 auto; }
       .chips-label { font-size: .8rem; color: var(--ink-soft); margin: 0 2px 7px; }
       .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
       .chip {
@@ -265,6 +280,32 @@
       }
       .chip:hover { background: var(--surface-2); }
       .chip:disabled { opacity: .5; cursor: default; }
+
+      .format-tag {
+        display: none; align-items: center; gap: 8px;
+        background: var(--brand-soft);
+        border: 1px solid var(--chip-line);
+        border-radius: 10px; padding: 7px 10px; margin-bottom: 8px;
+        font-size: .85rem; color: var(--brand-strong);
+      }
+      .format-tag.show { display: flex; }
+      .format-tag span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .format-tag button {
+        border: none; background: transparent; color: var(--danger);
+        cursor: pointer; font-size: 1.05rem; line-height: 1; padding: 2px 4px; min-height: 0;
+      }
+      .format-row { display: none; margin-bottom: 8px; }
+      .format-row.show { display: block; }
+      .format-row input {
+        width: 100%;
+        border: 1px solid var(--chip-line);
+        border-radius: 12px;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 10px 13px;
+        font-size: .92rem;
+      }
+      .format-row input::placeholder { color: var(--ink-soft); }
 
       .attach-preview {
         display: none; align-items: center; gap: 10px;
@@ -284,17 +325,25 @@
       .attach-btn {
         flex: none; width: 46px; height: 46px;
         border: 1px solid var(--line); background: var(--bg); color: var(--brand-strong);
-        border-radius: 14px; cursor: pointer; font-size: 1.3rem; font-weight: 700;
+        border-radius: 50%; cursor: pointer; font-size: 1.35rem; font-weight: 700;
         display: flex; align-items: center; justify-content: center;
       }
       .attach-btn:hover { border-color: var(--brand); }
+      .format-btn {
+        flex: none; height: 46px;
+        border: 1px solid var(--line); background: var(--bg); color: var(--brand-strong);
+        border-radius: 23px; cursor: pointer; font-size: .88rem; font-weight: 700;
+        padding: 0 14px;
+      }
+      .format-btn:hover { border-color: var(--brand); }
+      .format-btn.active { background: var(--brand-soft); border-color: var(--brand); }
       .composer textarea {
         flex: 1; resize: none;
         border: 1px solid var(--line);
-        border-radius: 14px;
+        border-radius: 23px;
         background: var(--bg);
         color: var(--ink);
-        padding: 11px 13px;
+        padding: 11px 15px;
         font-size: 1rem; line-height: 1.4;
         max-height: 120px; min-height: 46px;
       }
@@ -302,68 +351,47 @@
       .send-btn {
         flex: none; border: none;
         background: var(--brand); color: var(--brand-ink);
-        border-radius: 14px; padding: 0 18px; height: 46px;
+        border-radius: 50%; width: 46px; height: 46px;
         font-weight: 700; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 7px;
+        display: inline-flex; align-items: center; justify-content: center;
       }
       .send-btn:hover { background: var(--brand-strong); }
       .send-btn:disabled { opacity: .55; cursor: default; }
-      .dock-note { margin: 8px 2px 0; font-size: .76rem; color: var(--ink-soft); line-height: 1.4; }
-
-      .scrim {
-        display: none; position: fixed; inset: 0;
-        background: rgba(0,0,0,.45); z-index: 5;
-      }
-      .scrim.show { display: block; }
+      .dock-note { margin: 8px 2px 0; font-size: .76rem; color: var(--ink-soft); line-height: 1.4; text-align: center; }
 
       @media (max-width: 760px) {
-        .sidebar {
-          position: fixed; top: 0; bottom: 0; left: 0; z-index: 10;
-          transform: translateX(-105%);
-          transition: transform .22s ease;
-          box-shadow: 0 0 40px rgba(0,0,0,.3);
-        }
-        .sidebar.open { transform: translateX(0); }
-        .menu-btn { display: inline-flex; }
         .msg { max-width: 90%; }
-        .send-btn span.lbl { display: none; }
-        .send-btn { padding: 0 14px; }
+        .brand-sub span.txt { display: none; }
+        .format-btn span.lbl { display: none; }
+        .format-btn { padding: 0 12px; }
       }
     </style>
   </head>
   <body>
     <div class="app">
-      <aside class="sidebar" id="sidebar" aria-label="MediBot menu">
-        <div class="brand">
-          <div class="brand-mark">+</div>
-          <div>
-            <div class="brand-name">MediBot</div>
-            <div class="brand-sub">AI Medical Assistant</div>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-mark">+</div>
+            <div>
+              <div class="brand-name">MediBot</div>
+              <div class="brand-sub"><span class="dot" id="sideDot"></span><span class="txt" id="sideStatus">Online — Claude Haiku 5.5</span></div>
+            </div>
           </div>
-        </div>
-        <button class="new-chat-btn" id="newChatBtn" type="button">+ Nayi Chat</button>
-        <div class="side-label">Recent Chats</div>
-        <div class="history" id="history"></div>
-        <div class="side-foot">
-          <div class="row"><span class="dot" id="sideDot"></span><span id="sideStatus">Online — Claude Haiku 5.5</span></div>
-          <div>Powered by FreeModel AI</div>
-        </div>
-      </aside>
-      <div class="scrim" id="scrim"></div>
-
-      <main class="main">
-        <header class="topbar">
-          <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
-          <div class="topbar-title">
-            <h1>MediBot</h1>
-            <p id="topStatus">Apna health sawal likhein ya photo upload karein</p>
-          </div>
+          <button class="icon-btn" id="historyBtn" type="button" title="Recent chats">🕘</button>
           <button class="avatar-btn" id="avatarBtn" type="button" title="Apni photo badlein">
             <span class="avatar-fallback" id="avatarFallback">👤</span>
           </button>
           <input type="file" id="avatarInput" accept="image/*" hidden />
-        </header>
+        </div>
+      </header>
 
+      <div class="history-panel" id="historyPanel">
+        <button class="new-chat-btn" id="newChatBtn" type="button">+ Nayi Chat</button>
+        <div class="history-list" id="history"></div>
+      </div>
+
+      <div class="disclaimer-wrap">
         <div class="disclaimer" role="note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -377,39 +405,41 @@
             <a href="tel:112">112</a> par call karein.</strong>
           </div>
         </div>
+      </div>
 
-        <div class="chat" id="chat" aria-live="polite" aria-label="Chat messages"></div>
+      <div class="chat" id="chat" aria-live="polite" aria-label="Chat messages"></div>
 
-        <div class="typing" id="typing" aria-hidden="true">
-          <span class="dots"><span></span><span></span><span></span></span>
-          Jawab aa raha hai…
-        </div>
-
-        <div class="dock">
-          <div class="dock-inner">
-            <p class="chips-label">In topics par turant sawal bhejein:</p>
-            <div class="chips" id="chips"></div>
-            <div class="attach-preview" id="attachPreview">
-              <img id="attachThumb" alt="" />
-              <span id="attachName">photo</span>
-              <button id="attachRemove" type="button" aria-label="Photo hatayein">✕</button>
-            </div>
-            <form class="composer" id="composer">
-              <button class="attach-btn" id="attachBtn" type="button" title="Photo upload karein">+</button>
-              <input type="file" id="attachInput" accept="image/*" hidden />
-              <textarea id="input" rows="1" placeholder="Apna health sawal yahan likhein…"
-                aria-label="Apna health sawal likhein" enterkeyhint="send"></textarea>
-              <button class="send-btn" id="sendBtn" type="submit">
-                <span class="lbl">Bhejein</span>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 12 20 4l-4.5 16-3.8-6.2L4 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-                </svg>
-              </button>
-            </form>
-            <p class="dock-note">Photo upload karke uske baare mein bhi pooch sakte hain — jaise rash, dawa ya report ki photo. Ye chat sirf general jaankari ke liye hai, doctor ka badal nahi. Emergency me 112 par call karein.</p>
+      <div class="dock">
+        <div class="dock-inner">
+          <p class="chips-label">In topics par turant sawal bhejein:</p>
+          <div class="chips" id="chips"></div>
+          <div class="format-tag" id="formatTag">
+            <span id="formatTagText"></span>
+            <button id="formatTagRemove" type="button" aria-label="Format hatayein">✕</button>
           </div>
+          <div class="format-row" id="formatRow">
+            <input type="text" id="formatInput" placeholder="Format likhein — jaise: pehle DISCHARGE REPORT, phir Patient Name, phir Diagnosis, Medicines numbered list mein" aria-label="Format likhein" />
+          </div>
+          <div class="attach-preview" id="attachPreview">
+            <img id="attachThumb" alt="" />
+            <span id="attachName">photo</span>
+            <button id="attachRemove" type="button" aria-label="Photo hatayein">✕</button>
+          </div>
+          <form class="composer" id="composer">
+            <button class="attach-btn" id="attachBtn" type="button" title="Photo upload karein">+</button>
+            <input type="file" id="attachInput" accept="image/*" hidden />
+            <button class="format-btn" id="formatBtn" type="button" title="Format set karein"><span class="lbl">Format</span> ✎</button>
+            <textarea id="input" rows="1" placeholder="Apna health sawal yahan likhein…"
+              aria-label="Apna health sawal likhein" enterkeyhint="send"></textarea>
+            <button class="send-btn" id="sendBtn" type="submit" title="Bhejein">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 12 20 4l-4.5 16-3.8-6.2L4 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+          <p class="dock-note">Photo upload karke uske baare mein bhi pooch sakte hain — jaise rash, dawa ya report ki photo. Ye chat sirf general jaankari ke liye hai, doctor ka badal nahi. Emergency me 112 par call karein.</p>
         </div>
-      </main>
+      </div>
     </div>
 
     <script>
@@ -421,12 +451,11 @@
         var chat = document.getElementById("chat");
         var input = document.getElementById("input");
         var sendBtn = document.getElementById("sendBtn");
-        var typing = document.getElementById("typing");
         var sideDot = document.getElementById("sideDot");
         var sideStatus = document.getElementById("sideStatus");
         var historyBox = document.getElementById("history");
-        var sidebar = document.getElementById("sidebar");
-        var scrim = document.getElementById("scrim");
+        var historyPanel = document.getElementById("historyPanel");
+        var historyBtn = document.getElementById("historyBtn");
 
         var history = []; // {role: 'user'|'assistant', text, image?}
         var sending = false;
@@ -457,7 +486,6 @@
           try { return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); }
           catch (e) { return ""; }
         }
-        function nearBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140; }
         function scrollDown() { chat.scrollTop = chat.scrollHeight; }
 
         function addWelcome() {
@@ -496,8 +524,121 @@
           ts.className = "time";
           ts.textContent = fmtTime(when || new Date());
           div.appendChild(ts);
+          if (role === "assistant") {
+            var actions = document.createElement("div");
+            actions.className = "msg-actions";
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "img-make-btn";
+            b.textContent = "🖼️ Image banao";
+            b.addEventListener("click", function () { renderReplyAsImage(div, text, b); });
+            actions.appendChild(b);
+            div.appendChild(actions);
+          }
           chat.appendChild(div);
+          return div;
         }
+
+        // ---- Render an assistant reply as a designed PNG image ----
+        function stripMarkdown(s) {
+          return (s || "")
+            .replace(/\*\*([^*]+)\*\*/g, "$1")
+            .replace(/\*([^*]+)\*/g, "$1")
+            .replace(/^#{1,6}\s+/gm, "")
+            .replace(/^[-–—]\s+/gm, "• ")
+            .replace(/^\d+\.\s+/gm, function (m) { return m; })
+            .trim();
+        }
+        function wrapLines(ctx, text, maxW) {
+          var out = [];
+          text.split("\n").forEach(function (para) {
+            if (!para.trim()) { out.push(""); return; }
+            var words = para.split(/\s+/);
+            var line = "";
+            words.forEach(function (w) {
+              var test = line ? line + " " + w : w;
+              if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; }
+              else { line = test; }
+            });
+            if (line) out.push(line);
+          });
+          return out;
+        }
+        function renderReplyAsImage(msgDiv, replyText, btn) {
+          btn.disabled = true;
+          btn.textContent = "Bana raha hai…";
+          try {
+            var clean = stripMarkdown(replyText);
+            var lines = clean.split("\n").filter(function (l) { return l.trim(); });
+            var title = (lines[0] || "MediBot Report").slice(0, 60);
+            var bodyText = lines.slice(1).join("\n") || clean;
+
+            var W = 1080, pad = 72, headerH = 150, footerH = 70;
+            var cv = document.createElement("canvas");
+            var ctx = cv.getContext("2d");
+            ctx.font = "30px 'Segoe UI', system-ui, sans-serif";
+            var bodyLines = wrapLines(ctx, bodyText, W - pad * 2);
+            var lineH = 46;
+            var bodyH = bodyLines.length * lineH + 30;
+            var H = headerH + bodyH + footerH + 20;
+            cv.width = W; cv.height = H;
+
+            // Card background
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, W, H);
+            // Header band
+            ctx.fillStyle = "#0b6e5d";
+            ctx.fillRect(0, 0, W, headerH);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 44px 'Segoe UI', system-ui, sans-serif";
+            ctx.fillText("MediBot", pad, 62);
+            ctx.font = "600 30px 'Segoe UI', system-ui, sans-serif";
+            ctx.fillStyle = "rgba(255,255,255,.85)";
+            ctx.fillText(title, pad, 112);
+            // Body
+            ctx.fillStyle = "#1a1d1c";
+            ctx.font = "30px 'Segoe UI', system-ui, sans-serif";
+            var y = headerH + 44;
+            bodyLines.forEach(function (ln) {
+              if (ln === "") { y += lineH * 0.5; return; }
+              if (/^• /.test(ln) || /^\d+\.\s/.test(ln)) {
+                ctx.fillStyle = "#0b6e5d";
+                ctx.fillText(ln.slice(0, 2), pad, y);
+                ctx.fillStyle = "#1a1d1c";
+                ctx.fillText(ln.slice(2), pad + 34, y);
+              } else {
+                ctx.fillText(ln, pad, y);
+              }
+              y += lineH;
+            });
+            // Footer
+            ctx.fillStyle = "#5f6b67";
+            ctx.font = "24px 'Segoe UI', system-ui, sans-serif";
+            ctx.fillText("MediBot • General health information only", pad, H - 26);
+
+            var url = cv.toDataURL("image/png");
+            var old = msgDiv.querySelector(".rendered-img");
+            if (old) old.remove();
+            var box = document.createElement("div");
+            box.className = "rendered-img";
+            var im = document.createElement("img");
+            im.src = url;
+            im.alt = "Report image";
+            var a = document.createElement("a");
+            a.href = url;
+            a.setAttribute("download", "medibot-report.png");
+            a.textContent = "⬇ Download karein";
+            box.appendChild(im);
+            box.appendChild(a);
+            msgDiv.appendChild(box);
+            scrollDown();
+          } catch (e) {
+            addError("Image banate waqt problem hui — dobara koshish karein.");
+          }
+          btn.disabled = false;
+          btn.textContent = "🖼️ Image banao";
+        }
+
         function renderHistoryList() {
           historyBox.innerHTML = "";
           if (!chats.length) {
@@ -529,7 +670,7 @@
             b.appendChild(x);
             b.addEventListener("click", function () {
               loadChat(c.id);
-              closeSidebar();
+              historyPanel.classList.remove("show");
             });
             historyBox.appendChild(b);
           });
@@ -654,6 +795,51 @@
           attachPreview.classList.remove("show");
         });
 
+        // ---- Format field ----
+        var formatBtn = document.getElementById("formatBtn");
+        var formatRow = document.getElementById("formatRow");
+        var formatInput = document.getElementById("formatInput");
+        var formatTag = document.getElementById("formatTag");
+        var formatTagText = document.getElementById("formatTagText");
+        function currentFormat() { return formatInput.value.trim(); }
+        function syncFormatTag() {
+          var f = currentFormat();
+          if (f) {
+            formatTagText.textContent = "Format: " + f;
+            formatTag.classList.add("show");
+            formatBtn.classList.add("active");
+          } else {
+            formatTag.classList.remove("show");
+            formatBtn.classList.remove("active");
+          }
+        }
+        formatBtn.addEventListener("click", function () {
+          formatRow.classList.toggle("show");
+          if (formatRow.classList.contains("show")) formatInput.focus();
+          syncFormatTag();
+        });
+        formatInput.addEventListener("input", syncFormatTag);
+        document.getElementById("formatTagRemove").addEventListener("click", function () {
+          formatInput.value = "";
+          syncFormatTag();
+        });
+
+        // ---- Typing indicator ----
+        function showTyping() {
+          var t = document.getElementById("typing");
+          if (t) return;
+          var div = document.createElement("div");
+          div.className = "typing show";
+          div.id = "typing";
+          div.setAttribute("aria-hidden", "true");
+          div.innerHTML = '<span class="dots"><span></span><span></span><span></span></span> Jawab aa raha hai…';
+          chat.appendChild(div);
+        }
+        function hideTyping() {
+          var t = document.getElementById("typing");
+          if (t) t.remove();
+        }
+
         function send(text) {
           text = (text || "").trim();
           var img = attachedImage ? attachedImage.dataUrl : null;
@@ -664,13 +850,14 @@
           history.push({ role: "user", text: text, image: img || undefined });
           attachedImage = null;
           attachPreview.classList.remove("show");
-          typing.classList.add("show");
-          typing.setAttribute("aria-hidden", "false");
+          showTyping();
           scrollDown();
           input.value = "";
           autoGrow();
           var payload = { text: text, history: history.slice(0, -1).slice(-10).map(function (m) { return { role: m.role, text: m.text }; }) };
           if (img) payload.image = img;
+          var fmt = currentFormat();
+          if (fmt) payload.format = fmt;
           fetch(API + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -692,8 +879,7 @@
               addError("Jawab nahi mila: " + (e.message || "dobara koshish karein."));
             })
             .finally(function () {
-              typing.classList.remove("show");
-              typing.setAttribute("aria-hidden", "true");
+              hideTyping();
               sending = false;
               sendBtn.disabled = false;
               input.focus();
@@ -727,21 +913,20 @@
           }
         });
 
+        // ---- History panel ----
+        historyBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          historyPanel.classList.toggle("show");
+        });
+        document.addEventListener("click", function (e) {
+          if (!historyPanel.contains(e.target) && e.target !== historyBtn) {
+            historyPanel.classList.remove("show");
+          }
+        });
         document.getElementById("newChatBtn").addEventListener("click", function () {
           startNewChat();
-          closeSidebar();
+          historyPanel.classList.remove("show");
         });
-
-        // Sidebar (mobile)
-        function closeSidebar() {
-          sidebar.classList.remove("open");
-          scrim.classList.remove("show");
-        }
-        document.getElementById("menuBtn").addEventListener("click", function () {
-          sidebar.classList.add("open");
-          scrim.classList.add("show");
-        });
-        scrim.addEventListener("click", closeSidebar);
 
         showProfilePhoto();
         renderHistoryList();
